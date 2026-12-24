@@ -14,6 +14,8 @@ import {
 import { DELIVERABLES_DATA } from '../data/deliverables';
 import { CONFIG } from '../data/config';
 import { RevealOnScroll } from './RevealOnScroll';
+import { useCardSpotlight } from '../motion/useMotionHooks';
+import { MagneticButton } from '../motion/MagneticButton';
 
 const DELIVERABLE_TAGS: Record<number, string[]> = {
   1: ['Bioimpedância & Medidas', 'Diagnóstico de Rotina', 'Alinhamento 360°'],
@@ -24,6 +26,8 @@ const DELIVERABLE_TAGS: Record<number, string[]> = {
 };
 
 export const Deliverables: React.FC = () => {
+  const handleSpotlight = useCardSpotlight();
+
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'ScanLine':
@@ -71,11 +75,13 @@ export const Deliverables: React.FC = () => {
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <RevealOnScroll>
+          <RevealOnScroll variant="fade">
             <div className="eyebrow-badge" style={{ marginBottom: '16px' }}>
               <Package size={14} color="var(--green-primary)" />
               <span>O QUE ESTÁ INCLUSO</span>
             </div>
+          </RevealOnScroll>
+          <RevealOnScroll variant="text" delay={80}>
             <h2
               style={{
                 fontSize: 'clamp(26px, 4vw, 44px)',
@@ -90,6 +96,8 @@ export const Deliverables: React.FC = () => {
               Tudo o que está incluso na{' '}
               <span style={{ color: 'var(--green-primary)' }}>Consultoria Pedro Fit</span>
             </h2>
+          </RevealOnScroll>
+          <RevealOnScroll variant="up" delay={160}>
             <p
               style={{
                 fontSize: '16px',
@@ -113,10 +121,14 @@ export const Deliverables: React.FC = () => {
             return (
               <RevealOnScroll
                 key={item.id}
-                delay={index * 80}
+                variant="scale"
+                delay={index * 85}
                 className={`deliverable-grid-item ${isWideCard ? 'item-wide' : 'item-standard'}`}
               >
-                <div className="deliverable-card">
+                <div
+                  className="deliverable-card motion-spotlight"
+                  onMouseMove={handleSpotlight}
+                >
                   {/* Top Bar: Icon + Number Badge */}
                   <div
                     style={{
@@ -167,11 +179,11 @@ export const Deliverables: React.FC = () => {
         </div>
 
         {/* Bottom Callout Banner */}
-        <RevealOnScroll delay={400}>
-          <div className="deliverables-cta-banner">
-            <div className="deliverables-cta-text">
+        <RevealOnScroll variant="up" delay={300}>
+          <div className="deliverables-cta-banner motion-spotlight" onMouseMove={handleSpotlight}>
+            <div className="deliverables-cta-text" style={{ position: 'relative', zIndex: 2 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <Sparkles size={16} color="var(--green-primary)" />
+                <Sparkles size={16} color="var(--green-primary)" className="deliverables-sparkle-icon" />
                 <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--green-primary)', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   ACOMPANHAMENTO COMPLETO
                 </span>
@@ -184,16 +196,18 @@ export const Deliverables: React.FC = () => {
               </p>
             </div>
 
-            <a
-              href={CONFIG.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-cta deliverables-cta-btn"
-            >
-              <MessageCircle size={18} color="#040d07" />
-              <span>GARANTIR MINHA VAGA</span>
-              <ChevronRight size={18} strokeWidth={3} />
-            </a>
+            <MagneticButton maxOffset={6} style={{ position: 'relative', zIndex: 2, flexShrink: 0 }} className="deliverables-magnetic-wrap">
+              <a
+                href={CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-cta deliverables-cta-btn"
+              >
+                <MessageCircle size={18} color="#040d07" />
+                <span>GARANTIR MINHA VAGA</span>
+                <ChevronRight size={18} strokeWidth={3} />
+              </a>
+            </MagneticButton>
           </div>
         </RevealOnScroll>
       </div>
@@ -221,6 +235,8 @@ export const Deliverables: React.FC = () => {
         }
 
         .deliverable-card {
+          position: relative;
+          overflow: hidden;
           width: 100%;
           padding: 30px 26px;
           background: linear-gradient(145deg, #0a1912 0%, #06120d 100%);
@@ -230,15 +246,39 @@ export const Deliverables: React.FC = () => {
           display: flex;
           flex-direction: column;
           box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-          transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+          transition: transform 300ms var(--ease-spring), border-color 260ms var(--ease-smooth), box-shadow 300ms var(--ease-smooth);
           box-sizing: border-box;
         }
 
+        .deliverable-card > * {
+          position: relative;
+          z-index: 2;
+        }
+
+        .deliverable-card::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 2px;
+          background: linear-gradient(90deg, transparent, var(--green-primary), #b6ff7a, transparent);
+          transform: scaleX(0);
+          transform-origin: center;
+          transition: transform 380ms var(--ease-out-expo);
+          pointer-events: none;
+          z-index: 3;
+        }
+
         .deliverable-card:hover {
-          transform: translateY(-4px);
+          transform: translateY(-5px);
           border-color: rgba(96, 227, 20, 0.4);
           border-top-color: var(--green-primary);
-          box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(96, 227, 20, 0.12);
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(96, 227, 20, 0.14);
+        }
+
+        .deliverable-card:hover::after {
+          transform: scaleX(1);
         }
 
         .deliverable-icon-box {
@@ -251,6 +291,13 @@ export const Deliverables: React.FC = () => {
           align-items: center;
           justify-content: center;
           box-shadow: 0 0 16px rgba(96, 227, 20, 0.15);
+          transition: transform 300ms var(--ease-spring), border-color 240ms ease, box-shadow 260ms ease;
+        }
+
+        .deliverable-card:hover .deliverable-icon-box {
+          transform: scale(1.08) rotate(-4deg);
+          border-color: rgba(96, 227, 20, 0.55);
+          box-shadow: 0 0 20px rgba(96, 227, 20, 0.28);
         }
 
         .deliverable-number {
@@ -259,6 +306,12 @@ export const Deliverables: React.FC = () => {
           font-weight: 900;
           color: rgba(255, 255, 255, 0.12);
           letter-spacing: -1px;
+          transition: transform 320ms var(--ease-spring), color 260ms ease;
+        }
+
+        .deliverable-card:hover .deliverable-number {
+          transform: translateY(-3px);
+          color: rgba(96, 227, 20, 0.3);
         }
 
         .deliverable-title {
@@ -295,6 +348,13 @@ export const Deliverables: React.FC = () => {
           font-size: 11.5px;
           font-weight: 600;
           letter-spacing: 0.1px;
+          transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+        }
+
+        .deliverable-card:hover .deliverable-tag-pill {
+          background: rgba(96, 227, 20, 0.13);
+          border-color: rgba(96, 227, 20, 0.34);
+          color: #bbf7d0;
         }
 
         .deliverable-footer {
@@ -308,6 +368,14 @@ export const Deliverables: React.FC = () => {
           font-weight: 700;
         }
 
+        .deliverable-footer svg {
+          transition: transform 260ms var(--ease-spring);
+        }
+
+        .deliverable-card:hover .deliverable-footer svg {
+          transform: scale(1.18);
+        }
+
         /* Banner CTA */
         .deliverables-cta-banner {
           display: flex;
@@ -319,6 +387,22 @@ export const Deliverables: React.FC = () => {
           border: 1px solid rgba(96, 227, 20, 0.3);
           border-radius: 20px;
           box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), 0 0 24px rgba(96, 227, 20, 0.1);
+          overflow: hidden;
+          transition: border-color 280ms var(--ease-smooth), box-shadow 320ms var(--ease-smooth), transform 300ms var(--ease-spring);
+        }
+
+        .deliverables-cta-banner:hover {
+          border-color: rgba(96, 227, 20, 0.52);
+          box-shadow: 0 16px 44px rgba(0, 0, 0, 0.52), 0 0 32px rgba(96, 227, 20, 0.18);
+          transform: translateY(-2px);
+        }
+
+        .deliverables-sparkle-icon {
+          transition: transform 380ms var(--ease-spring);
+        }
+
+        .deliverables-cta-banner:hover .deliverables-sparkle-icon {
+          transform: rotate(18deg) scale(1.18);
         }
 
         .deliverables-cta-text {
@@ -339,12 +423,12 @@ export const Deliverables: React.FC = () => {
             gap: 16px !important;
           }
 
-          .deliverable-card-standard,
-          .deliverable-card-wide {
+          .item-standard,
+          .item-wide {
             grid-column: span 1 !important;
           }
 
-          .deliverable-card-wide:last-child {
+          .item-wide:last-child {
             grid-column: span 2 !important;
           }
 
@@ -359,6 +443,12 @@ export const Deliverables: React.FC = () => {
             display: flex;
             flex-direction: column;
             align-items: center;
+          }
+
+          .deliverables-magnetic-wrap {
+            align-self: center !important;
+            width: 100% !important;
+            max-width: 340px !important;
           }
 
           .deliverables-cta-btn {
@@ -382,9 +472,9 @@ export const Deliverables: React.FC = () => {
             margin-bottom: 32px !important;
           }
 
-          .deliverable-card-standard,
-          .deliverable-card-wide,
-          .deliverable-card-wide:last-child {
+          .item-standard,
+          .item-wide,
+          .item-wide:last-child {
             grid-column: span 1 !important;
           }
 

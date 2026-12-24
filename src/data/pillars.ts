@@ -15,7 +15,7 @@ export const PILLARS_DATA: PillarItem[] = [
     title: 'Diagnóstico Completo e Personalizado',
     subtitle: 'Entenda seu ponto de partida.',
     bullets: ['Análise 360°', 'Avaliação física', 'Metas realistas'],
-    image: '/images/pilares/pilar-01.jpg',
+    image: '/images/pilares/pilar-01.webp',
     icon: 'Activity'
   },
   {
@@ -24,7 +24,7 @@ export const PILLARS_DATA: PillarItem[] = [
     title: 'Dieta Inteligente e Sustentável',
     subtitle: 'Estratégia para resultados reais.',
     bullets: ['Cardápio flexível', 'Ajuste calórico', 'Sem radicalismo'],
-    image: '/images/pilares/pilar-02.jpg',
+    image: '/images/pilares/pilar-02.webp',
     icon: 'Apple'
   },
   {
@@ -33,7 +33,7 @@ export const PILLARS_DATA: PillarItem[] = [
     title: 'Treino Eficiente e Adaptado',
     subtitle: 'Hipertrofia com segurança.',
     bullets: ['Periodização', 'Execução correta', 'Progressão constante'],
-    image: '/images/pilares/pilar-03.jpg',
+    image: '/images/pilares/pilar-03.webp',
     icon: 'Dumbbell'
   },
   {
@@ -42,7 +42,7 @@ export const PILLARS_DATA: PillarItem[] = [
     title: 'Acompanhamento Diário e Motivação',
     subtitle: 'Suporte para manter consistência.',
     bullets: ['Suporte via WhatsApp', 'Ajustes semanais', 'Motivação contínua'],
-    image: '/images/pilares/pilar-04.jpg',
+    image: '/images/pilares/pilar-04.webp',
     icon: 'MessageSquare'
   }
 ];

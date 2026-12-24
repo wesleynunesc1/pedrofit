@@ -1,0 +1,573 @@
+/* ==========================================================================
+   Pedro Fit — Centralized Motion System & Microinteractions
+   GPU-first (transform / opacity / clip-path), progressively enhanced under
+   html.motion-ready, and strictly compliant with prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  /* Easing Curves (Slow In / Slow Out, Rubber Banding, Follow-through) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-rubber: cubic-bezier(0.25, 1.25, 0.5, 1);
+  --ease-anticipate: cubic-bezier(0.36, 0, 0.66, -0.56);
+
+  /* Durations */
+  --motion-fast: 180ms;
+  --motion-base: 380ms;
+  --motion-slow: 720ms;
+  --motion-reveal: 780ms;
+}
+
+/* --------------------------------------------------------------------------
+   1. Scroll Reveal Base & Variants (Progressive Enhancement via html.motion-ready)
+   If JS fails or is disabled, all content stays 100% visible.
+   -------------------------------------------------------------------------- */
+.reveal-init {
+  opacity: 1;
+  transform: none;
+}
+
+html.motion-ready .reveal-init {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition-property: opacity, transform, clip-path;
+  transition-duration: var(--motion-reveal);
+  transition-timing-function: var(--ease-out-expo);
+}
+
+html.motion-ready .reveal-init.reveal-settled {
+  will-change: auto;
+}
+
+/* Variant: Slide Up (default) */
+html.motion-ready .reveal-init.reveal-up {
+  transform: translate3d(0, 28px, 0);
+}
+
+/* Variant: Fade Only */
+html.motion-ready .reveal-init.reveal-fade {
+  transform: none;
+  transition-duration: 640ms;
+  transition-timing-function: var(--ease-smooth);
+}
+
+/* Variant: Scale Rise (ideal for deliverable / service cards) */
+html.motion-ready .reveal-init.reveal-scale {
+  transform: translate3d(0, 22px, 0) scale(0.96);
+  transform-origin: center bottom;
+}
+
+/* Variant: Origin-Aware Left / Right */
+html.motion-ready .reveal-init.reveal-left {
+  transform: translate3d(-22px, 18px, 0) scale(0.98);
+  transform-origin: left center;
+}
+
+html.motion-ready .reveal-init.reveal-right {
+  transform: translate3d(22px, 18px, 0) scale(0.98);
+  transform-origin: right center;
+}
+
+/* Variant: Text Mask Reveal */
+html.motion-ready .reveal-init.reveal-text {
+  transform: translate3d(0, 22px, 0);
+  clip-path: inset(0 0 24% 0);
+  will-change: opacity, transform, clip-path;
+  transition-duration: 740ms;
+}
+
+/* Variant: Image / Portrait Clip Reveal (bottom-up unmask) */
+html.motion-ready .reveal-init.reveal-clip-up {
+  clip-path: inset(10% 0 0 0 round 20px);
+  transform: translate3d(0, 16px, 0);
+  will-change: opacity, transform, clip-path;
+  transition-duration: 900ms;
+}
+
+html.motion-ready .reveal-init.reveal-clip-up img {
+  transform: scale(1.06);
+  transition: transform 1100ms var(--ease-out-expo);
+}
+
+/* Variant: Clip Right (card with internal right-aligned image sweep) */
+html.motion-ready .reveal-init.reveal-clip-right {
+  transform: translate3d(20px, 16px, 0);
+}
+
+html.motion-ready .reveal-init.reveal-clip-right .pillar-card-image-wrap {
+  clip-path: inset(0 0 0 16%);
+  transition: clip-path 920ms var(--ease-out-expo) 120ms;
+}
+
+/* Variant: Origin-Top Line Draw */
+html.motion-ready .reveal-init.reveal-line {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition-duration: 680ms;
+}
+
+/* Variant: Elastic Pop (badges / focal stamps) */
+html.motion-ready .reveal-init.reveal-pop {
+  transform: scale(0.82);
+  transition-duration: 620ms;
+  transition-timing-function: var(--ease-spring);
+}
+
+/* Revealed Final State */
+html.motion-ready .reveal-init.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+html.motion-ready .reveal-init.reveal-text.reveal-visible,
+html.motion-ready .reveal-init.reveal-clip-up.reveal-visible {
+  clip-path: inset(0 0 0 0 round 20px);
+}
+
+html.motion-ready .reveal-init.reveal-text.reveal-visible {
+  clip-path: inset(0 0 0% 0);
+}
+
+html.motion-ready .reveal-init.reveal-clip-up.reveal-visible img {
+  transform: scale(1);
+}
+
+html.motion-ready .reveal-init.reveal-clip-right.reveal-visible .pillar-card-image-wrap {
+  clip-path: inset(0 0 0 0);
+}
+
+html.motion-ready .reveal-init.reveal-line.reveal-visible {
+  transform: scaleY(1);
+}
+
+/* Also unmask internal pillar image when left/right pillar card becomes visible */
+html.motion-ready .pillar-reveal-card .pillar-card-image-wrap {
+  clip-path: inset(0 0 0 16%);
+  transition: clip-path 880ms var(--ease-out-expo) 140ms;
+}
+
+html.motion-ready .pillar-reveal-card.reveal-visible .pillar-card-image-wrap {
+  clip-path: inset(0 0 0 0);
+}
+
+/* --------------------------------------------------------------------------
+   2. Hero First-Fold Choreography (Mount Animations — Zero Scroll Delay)
+   -------------------------------------------------------------------------- */
+@keyframes heroFadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroHeadlineUnmask {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    clip-path: inset(0 0 28% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes heroPhotoSettle {
+  0% {
+    transform: scale(1.055);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes heroGlowSettle {
+  0% {
+    text-shadow: 0 0 0 rgba(96, 227, 20, 0);
+  }
+  55% {
+    text-shadow: 0 0 28px rgba(96, 227, 20, 0.45);
+  }
+  100% {
+    text-shadow: 0 0 14px rgba(96, 227, 20, 0.18);
+  }
+}
+
+@keyframes radarPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+html.motion-ready .hero-mount-item {
+  animation: heroFadeSlideUp 740ms var(--ease-out-expo) var(--hero-delay, 0ms) both;
+}
+
+html.motion-ready .hero-headline-reveal {
+  animation: heroHeadlineUnmask 820ms var(--ease-out-expo) var(--hero-delay, 120ms) both;
+}
+
+html.motion-ready .hero-headline-reveal span {
+  animation: heroGlowSettle 1400ms var(--ease-smooth) 420ms both;
+}
+
+html.motion-ready .hero-mount-photo {
+  animation: heroPhotoSettle 1100ms var(--ease-out-expo) both;
+}
+
+.hero-parallax-layer {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+/* Concentric radar pulse for live availability dots */
+.pulse-live-dot {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.pulse-live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background-color: var(--green-primary);
+  opacity: 0.65;
+  pointer-events: none;
+  animation: radarPulse 2.4s var(--ease-smooth) infinite;
+}
+
+/* Hero social proof avatar subtle spread on hover */
+.hero-social-proof-avatar {
+  transition: transform 280ms var(--ease-spring);
+}
+
+.hero-social-proof:hover .hero-social-proof-avatar:last-child {
+  transform: translateX(3px);
+}
+
+/* --------------------------------------------------------------------------
+   3. Header Scroll Progress & Navigation Microinteractions
+   -------------------------------------------------------------------------- */
+.header-scroll-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #02ae00 0%, #60e314 55%, #b6ff7a 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+  box-shadow: 0 0 10px rgba(96, 227, 20, 0.5);
+  z-index: 2;
+}
+
+.header-logo-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform var(--motion-fast) var(--ease-spring), filter var(--motion-fast) var(--ease-smooth);
+  border-radius: 8px;
+}
+
+.header-logo-link:hover {
+  transform: scale(1.025);
+  filter: drop-shadow(0 0 12px rgba(96, 227, 20, 0.28));
+}
+
+.header-logo-link:active {
+  transform: scale(0.97);
+}
+
+.header-logo-link:focus-visible {
+  outline: 2px solid var(--green-primary);
+  outline-offset: 4px;
+}
+
+.nav-link-animated {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 4px;
+  transition: color var(--motion-fast) var(--ease-smooth), transform var(--motion-fast) var(--ease-smooth);
+}
+
+.nav-link-animated::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--green-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-out-expo);
+  box-shadow: 0 0 8px rgba(96, 227, 20, 0.45);
+}
+
+.nav-link-animated:hover,
+.nav-link-animated.is-active {
+  color: var(--green-primary) !important;
+}
+
+.nav-link-animated:hover::after,
+.nav-link-animated.is-active::after {
+  transform: scaleX(1);
+}
+
+.nav-link-animated:focus-visible {
+  outline: 2px solid var(--green-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Buttons, Magnetic Wrap & Microinteractions
+   (Doherty Threshold, Squash & Stretch, Follow-through)
+   -------------------------------------------------------------------------- */
+.magnetic-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.magnetic-wrap.is-returning {
+  transition: transform 500ms var(--ease-spring);
+}
+
+.btn-cta,
+.btn-secondary {
+  will-change: transform;
+}
+
+.btn-cta {
+  transition:
+    transform 240ms var(--ease-spring),
+    box-shadow 260ms var(--ease-smooth),
+    filter 200ms var(--ease-smooth),
+    background-color 200ms var(--ease-smooth) !important;
+}
+
+.btn-cta:hover {
+  transform: translateY(-2.5px) !important;
+  box-shadow: 0 10px 28px rgba(96, 227, 20, 0.36), 0 0 0 1px rgba(123, 245, 56, 0.25) !important;
+}
+
+.btn-cta:active {
+  transform: translateY(0) scale(0.965, 0.945) !important;
+  transition-duration: 90ms !important;
+  box-shadow: 0 3px 12px rgba(96, 227, 20, 0.28) !important;
+}
+
+.btn-cta:focus-visible,
+.btn-secondary:focus-visible,
+.about-mobile-cta-btn:focus-visible,
+.social-icon:focus-visible,
+.back-to-top:focus-visible {
+  outline: 2px solid var(--green-primary);
+  outline-offset: 3px;
+}
+
+.btn-cta:disabled,
+.btn-cta[aria-disabled='true'],
+.btn-secondary:disabled,
+.btn-secondary[aria-disabled='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+  filter: grayscale(0.4);
+}
+
+.btn-secondary {
+  transition:
+    transform 220ms var(--ease-spring),
+    border-color 220ms var(--ease-smooth),
+    background-color 220ms var(--ease-smooth),
+    color 200ms var(--ease-smooth),
+    box-shadow 240ms var(--ease-smooth) !important;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 14px rgba(96, 227, 20, 0.14);
+}
+
+.btn-secondary:active {
+  transform: translateY(0) scale(0.965, 0.95) !important;
+  transition-duration: 90ms !important;
+}
+
+/* Arrow & Leading Icon Micro-motion inside CTAs */
+.btn-cta > svg,
+.btn-secondary > svg,
+.about-mobile-cta-btn > svg {
+  transition: transform 260ms var(--ease-spring);
+  flex-shrink: 0;
+}
+
+.btn-cta:hover > svg:last-child,
+.about-mobile-cta-btn:hover > svg:last-child {
+  transform: translateX(4px);
+}
+
+.btn-cta:hover > svg:first-child:not(:last-child),
+.btn-secondary:hover > svg:first-child,
+.about-mobile-cta-btn:hover > svg:first-child:not(:last-child) {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+/* Mobile CTA button shine & spring press */
+.about-mobile-cta-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 200ms var(--ease-spring), box-shadow 220ms var(--ease-smooth) !important;
+}
+
+.about-mobile-cta-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: skewX(-20deg);
+  animation: shine 4.5s infinite ease-in-out;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Pointer Spotlight for Premium Cards (Fine Pointer / Desktop Only)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .motion-spotlight {
+    position: relative;
+  }
+
+  .motion-spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(96, 227, 20, 0.11),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 320ms var(--ease-smooth);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .motion-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Results Carousel Edge Fades
+   -------------------------------------------------------------------------- */
+.results-carousel-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+/* --------------------------------------------------------------------------
+   7. Mobile Simplification (Preserve Performance & Readability)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  :root {
+    --motion-reveal: 560ms;
+  }
+
+  html.motion-ready .reveal-init.reveal-left,
+  html.motion-ready .reveal-init.reveal-right {
+    transform: translate3d(0, 18px, 0);
+    transform-origin: center bottom;
+  }
+
+  html.motion-ready .reveal-init.reveal-clip-right .pillar-card-image-wrap,
+  html.motion-ready .pillar-reveal-card .pillar-card-image-wrap {
+    clip-path: none;
+  }
+
+  .motion-spotlight::before {
+    display: none !important;
+  }
+
+  .results-carousel-fade {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Reduced Motion Accessibility (Zero Forced Movement)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ready .reveal-init,
+  html.motion-ready .reveal-init.reveal-up,
+  html.motion-ready .reveal-init.reveal-fade,
+  html.motion-ready .reveal-init.reveal-scale,
+  html.motion-ready .reveal-init.reveal-left,
+  html.motion-ready .reveal-init.reveal-right,
+  html.motion-ready .reveal-init.reveal-text,
+  html.motion-ready .reveal-init.reveal-clip-up,
+  html.motion-ready .reveal-init.reveal-clip-right,
+  html.motion-ready .reveal-init.reveal-line,
+  html.motion-ready .reveal-init.reveal-pop,
+  html.motion-ready .reveal-init.reveal-clip-up img,
+  html.motion-ready .reveal-init.reveal-clip-right .pillar-card-image-wrap,
+  html.motion-ready .pillar-reveal-card .pillar-card-image-wrap,
+  .hero-mount-item,
+  .hero-headline-reveal,
+  .hero-headline-reveal span,
+  .hero-mount-photo,
+  .hero-parallax-layer,
+  .magnetic-wrap {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  .pulse-live-dot::after,
+  .btn-cta::after,
+  .about-mobile-cta-btn::after,
+  .girar-badge {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .header-scroll-progress {
+    display: none !important;
+  }
+
+  .motion-spotlight::before {
+    display: none !important;
+  }
+}

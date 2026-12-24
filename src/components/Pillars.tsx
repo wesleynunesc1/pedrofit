@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import { PILLARS_DATA, PILLARS_BENEFITS, PillarItem } from '../data/pillars';
 import { RevealOnScroll } from './RevealOnScroll';
+import { useCardSpotlight } from '../motion/useMotionHooks';
 
 export const Pillars: React.FC = () => {
+  const handleSpotlight = useCardSpotlight();
   const getPillarIcon = (iconName: string) => {
     switch (iconName) {
       case 'Activity':
@@ -45,7 +47,11 @@ export const Pillars: React.FC = () => {
   };
 
   const renderCard = (pilar: PillarItem) => (
-    <div className="pillar-premium-card" key={pilar.id}>
+    <div
+      className="pillar-premium-card motion-spotlight"
+      key={pilar.id}
+      onMouseMove={handleSpotlight}
+    >
       {/* Background Image with Integrated Fades */}
       <div className="pillar-card-image-wrap">
         <img
@@ -102,22 +108,28 @@ export const Pillars: React.FC = () => {
       <div className="container pillars-container">
         {/* 1. Header: Subtle Connector, Badge, Headline & Subtitle */}
         <div className="pillars-header">
-          <RevealOnScroll>
-            {/* Linha vertical verde muito sutil integrando com o carrossel */}
+          {/* Linha vertical verde muito sutil integrando com o carrossel */}
+          <RevealOnScroll variant="line">
             <div className="pillars-connector-line" aria-hidden="true" />
+          </RevealOnScroll>
 
+          <RevealOnScroll variant="fade" delay={80}>
             {/* Selo minimalista */}
             <div className="eyebrow-badge pillars-eyebrow">
               <Dumbbell size={13} strokeWidth={2} />
               <span>Pilares da Consultoria</span>
             </div>
+          </RevealOnScroll>
 
+          <RevealOnScroll variant="text" delay={140}>
             {/* Título Principal com destaque exclusivo na palavra "transformação" */}
             <h2 className="pillars-main-title">
               Os 4 pilares da sua{' '}
               <span className="pillars-highlight-text">transformação</span>
             </h2>
+          </RevealOnScroll>
 
+          <RevealOnScroll variant="up" delay={210}>
             {/* Subtítulo elegante com leitura confortável */}
             <p className="pillars-main-subtitle">
               Uma metodologia integrada que une treino, nutrição, acompanhamento e
@@ -130,7 +142,12 @@ export const Pillars: React.FC = () => {
         <div className="pillars-grid-wrapper">
           <div className="pillars-grid">
             {PILLARS_DATA.map((pilar, idx) => (
-              <RevealOnScroll key={pilar.id} delay={idx * 80}>
+              <RevealOnScroll
+                key={pilar.id}
+                variant={idx % 2 === 0 ? 'left' : 'right'}
+                delay={idx * 90}
+                className="pillar-reveal-card"
+              >
                 {renderCard(pilar)}
               </RevealOnScroll>
             ))}
@@ -138,13 +155,15 @@ export const Pillars: React.FC = () => {
 
           {/* Detalhe Central com a Logo Oficial Pedro Lima */}
           <div className="pillars-center-badge" aria-hidden="true">
-            <div className="pillars-center-badge-inner">
-              <img
-                src="/images/logo/logo-pedro.png"
-                alt="Pedro Fit"
-                className="pillars-center-logo"
-              />
-            </div>
+            <RevealOnScroll variant="pop" delay={320}>
+              <div className="pillars-center-badge-inner">
+                <img
+                  src="/images/logo/logo-pedro.webp"
+                  alt="Pedro Fit"
+                  className="pillars-center-logo"
+                />
+              </div>
+            </RevealOnScroll>
           </div>
         </div>
 
@@ -297,7 +316,7 @@ export const Pillars: React.FC = () => {
         }
 
         .pillar-premium-card:hover .pillar-card-img {
-          transform: scale(1.03);
+          transform: scale(1.06);
         }
 
         .pillar-card-gradient-h {
@@ -347,6 +366,12 @@ export const Pillars: React.FC = () => {
           letter-spacing: 1px;
           user-select: none;
           line-height: 1;
+          transition: transform 340ms var(--ease-spring), color 300ms ease;
+        }
+
+        .pillar-premium-card:hover .pillar-card-number {
+          transform: translateY(-3px);
+          color: rgba(96, 227, 20, 0.24);
         }
 
         /* CONTEÚDO TEXTUAL */
@@ -371,12 +396,13 @@ export const Pillars: React.FC = () => {
           align-items: center;
           justify-content: center;
           margin-bottom: 18px;
-          transition: box-shadow 0.3s ease, border-color 0.3s ease;
+          transition: transform 300ms var(--ease-spring), box-shadow 0.3s ease, border-color 0.3s ease;
         }
 
         .pillar-premium-card:hover .pillar-icon-box {
+          transform: scale(1.08) rotate(-4deg);
           border-color: rgba(96, 227, 20, 0.45);
-          box-shadow: 0 0 14px rgba(96, 227, 20, 0.25);
+          box-shadow: 0 0 16px rgba(96, 227, 20, 0.28);
         }
 
         .pillar-card-title {
@@ -418,6 +444,21 @@ export const Pillars: React.FC = () => {
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
+          transition: transform 260ms var(--ease-spring), background-color 220ms ease, box-shadow 220ms ease;
+        }
+
+        .pillar-premium-card:hover .pillar-check-badge {
+          background: rgba(96, 227, 20, 0.22);
+          box-shadow: 0 0 10px rgba(96, 227, 20, 0.3);
+          transform: scale(1.08);
+        }
+
+        .pillar-premium-card:hover .pillar-bullet-item:nth-child(2) .pillar-check-badge {
+          transition-delay: 45ms;
+        }
+
+        .pillar-premium-card:hover .pillar-bullet-item:nth-child(3) .pillar-check-badge {
+          transition-delay: 90ms;
         }
 
         .pillar-bullet-text {
@@ -476,6 +517,23 @@ export const Pillars: React.FC = () => {
           display: inline-flex;
           align-items: center;
           gap: 10px;
+          transition: transform 240ms var(--ease-spring);
+        }
+
+        .pillar-benefit-item svg {
+          transition: transform 260ms var(--ease-spring);
+        }
+
+        .pillar-benefit-item:hover {
+          transform: translateY(-2px);
+        }
+
+        .pillar-benefit-item:hover svg {
+          transform: scale(1.18) rotate(-6deg);
+        }
+
+        .pillar-benefit-item:hover .pillar-benefit-label {
+          color: #ffffff;
         }
 
         .pillar-benefit-label {
@@ -485,6 +543,7 @@ export const Pillars: React.FC = () => {
           color: rgba(255, 255, 255, 0.88);
           letter-spacing: 0.8px;
           text-transform: uppercase;
+          transition: color 220ms ease;
         }
 
         .pillar-benefit-separator {

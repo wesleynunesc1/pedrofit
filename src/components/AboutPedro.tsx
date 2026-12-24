@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   UserCheck,
   ShieldCheck,
@@ -11,8 +11,37 @@ import {
 } from 'lucide-react';
 import { CONFIG } from '../data/config';
 import { RevealOnScroll } from './RevealOnScroll';
+import { useParallax, useCountUp } from '../motion/useMotionHooks';
+import { MagneticButton } from '../motion/MagneticButton';
 
 export const AboutPedro: React.FC = () => {
+  const stampRef = useRef<HTMLDivElement>(null);
+  const mobileStatsRef = useRef<HTMLDivElement>(null);
+  const [statsVisible, setStatsVisible] = useState(false);
+
+  useParallax(stampRef, 0.08, 18);
+
+  useEffect(() => {
+    const el = mobileStatsRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setStatsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          setStatsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const studentsCount = useCountUp(100, statsVisible, 1100);
+  const customPct = useCountUp(100, statsVisible, 1000);
   return (
     <section
       id="sobre"
@@ -54,12 +83,14 @@ export const AboutPedro: React.FC = () => {
           >
             {/* Left Column: Text & Authority */}
             <div>
-              <RevealOnScroll>
+              <RevealOnScroll variant="fade">
                 <div className="eyebrow-badge" style={{ marginBottom: '16px' }}>
                   <UserCheck size={14} />
                   <span>Seu Mentor Nessa Jornada</span>
                 </div>
+              </RevealOnScroll>
 
+              <RevealOnScroll variant="text" delay={70}>
                 <h2
                   style={{
                     fontSize: 'clamp(28px, 4vw, 44px)',
@@ -71,7 +102,9 @@ export const AboutPedro: React.FC = () => {
                 >
                   Pedro Lima
                 </h2>
+              </RevealOnScroll>
 
+              <RevealOnScroll variant="up" delay={140}>
                 <p
                   style={{
                     fontSize: '16px',
@@ -82,7 +115,9 @@ export const AboutPedro: React.FC = () => {
                 >
                   Dedicado ao universo da musculação, nutrição e performance há anos, minha missão nasceu de uma inconformidade: ver pessoas dedicadas treinando duro todos os dias, mas presas a fichas de treino genéricas e dietas insustentáveis que nunca trouxeram resultados expressivos.
                 </p>
+              </RevealOnScroll>
 
+              <RevealOnScroll variant="up" delay={200}>
                 <p
                   style={{
                     fontSize: '16px',
@@ -93,7 +128,9 @@ export const AboutPedro: React.FC = () => {
                 >
                   Desenvolvi um acompanhamento verdadeiramente individualizado, que une <strong style={{ color: '#ffffff' }}>periodização de elite</strong>, <strong style={{ color: '#ffffff' }}>estratégia alimentar prática</strong> e <strong style={{ color: 'var(--green-primary)' }}>suporte diário via WhatsApp</strong>, sem margem para erro!
                 </p>
+              </RevealOnScroll>
 
+              <RevealOnScroll variant="up" delay={260}>
                 <p
                   style={{
                     fontSize: '16px',
@@ -105,23 +142,26 @@ export const AboutPedro: React.FC = () => {
                 >
                   Já transformamos dezenas de vidas em diversos estados e países com um método 100% online que é tão ou mais eficaz que o presencial. Se você realmente quer evoluir com quem entende da sua jornada, junte-se ao time.
                 </p>
+              </RevealOnScroll>
 
+              <RevealOnScroll variant="up" delay={320}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-                  <a
-                    href={CONFIG.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-cta about-cta-btn"
-                    style={{
-                      padding: '13px 30px',
-                      fontSize: '14px',
-                      alignSelf: 'flex-start'
-                    }}
-                  >
-                    <Award size={16} />
-                    <span>FALAR NO WHATSAPP</span>
-                    <ChevronRight size={16} strokeWidth={3} />
-                  </a>
+                  <MagneticButton maxOffset={6} style={{ alignSelf: 'flex-start' }}>
+                    <a
+                      href={CONFIG.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-cta about-cta-btn"
+                      style={{
+                        padding: '13px 30px',
+                        fontSize: '14px'
+                      }}
+                    >
+                      <Award size={16} />
+                      <span>FALAR NO WHATSAPP</span>
+                      <ChevronRight size={16} strokeWidth={3} />
+                    </a>
+                  </MagneticButton>
 
                   <div
                     style={{
@@ -141,8 +181,9 @@ export const AboutPedro: React.FC = () => {
 
             {/* Right Column: Large Photo + Rotating Circular Badge */}
             <div style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
-              <RevealOnScroll delay={200}>
+              <RevealOnScroll variant="clip-up" delay={180}>
                 <div
+                  className="about-photo-card"
                   style={{
                     position: 'relative',
                     width: '100%',
@@ -162,10 +203,11 @@ export const AboutPedro: React.FC = () => {
                     }}
                   >
                     <img
-                      src="/images/about/pedro-7a.png"
+                      src="/images/about/pedro-7a.webp"
                       alt="Pedro Lima Personal Trainer e Mentor de Performance - Pedro Fit"
                       loading="lazy"
                       decoding="async"
+                      className="about-desktop-portrait"
                       style={{
                         width: '100%',
                         height: 'auto',
@@ -189,23 +231,31 @@ export const AboutPedro: React.FC = () => {
 
                   {/* Rotating Circular Badge (Tag / Stamp) */}
                   <div
-                    className="about-badge-stamp"
+                    ref={stampRef}
+                    className="about-badge-stamp-parallax"
                     style={{
                       position: 'absolute',
                       top: '-25px',
                       right: '-20px',
-                      width: '110px',
-                      height: '110px',
-                      borderRadius: '50%',
-                      background: '#040d08',
-                      border: '2px solid rgba(96, 227, 20, 0.5)',
-                      boxShadow: '0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(96, 227, 20, 0.25)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
                       zIndex: 2
                     }}
                   >
+                    <RevealOnScroll variant="pop" delay={420}>
+                      <div
+                        className="about-badge-stamp"
+                        style={{
+                          position: 'relative',
+                          width: '110px',
+                          height: '110px',
+                          borderRadius: '50%',
+                          background: '#040d08',
+                          border: '2px solid rgba(96, 227, 20, 0.5)',
+                          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(96, 227, 20, 0.25)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
                     {/* Rotating SVG text */}
                     <svg
                       viewBox="0 0 100 100"
@@ -246,6 +296,8 @@ export const AboutPedro: React.FC = () => {
                       PL
                     </div>
                   </div>
+                    </RevealOnScroll>
+                  </div>
                 </div>
               </RevealOnScroll>
             </div>
@@ -258,29 +310,35 @@ export const AboutPedro: React.FC = () => {
           ========================================================= */}
       <div className="about-mobile-view">
         <div className="about-mobile-container">
-          <RevealOnScroll>
-            {/* 1. SELO SUPERIOR */}
+          {/* 1. SELO SUPERIOR */}
+          <RevealOnScroll variant="fade">
             <div className="about-mobile-badge-wrapper">
               <div className="about-mobile-badge">
                 <UserCheck size={14} color="#60e314" strokeWidth={2.4} />
                 <span>SEU MENTOR NESSA JORNADA</span>
               </div>
             </div>
+          </RevealOnScroll>
 
-            {/* 2. TÍTULO PEDRO LIMA */}
+          {/* 2. TÍTULO PEDRO LIMA */}
+          <RevealOnScroll variant="text" delay={60}>
             <h2 className="about-mobile-title">
               Pedro <span className="text-neon">Lima</span>
             </h2>
+          </RevealOnScroll>
 
-            {/* 3. FRASE PRINCIPAL */}
+          {/* 3. FRASE PRINCIPAL */}
+          <RevealOnScroll variant="up" delay={120}>
             <p className="about-mobile-lead">
               Treino inteligente, nutrição estratégica e acompanhamento direto para a sua rotina real.
             </p>
+          </RevealOnScroll>
 
-            {/* 4. FOTO DO PEDRO COM ENQUADRAMENTO PERFEITO */}
+          {/* 4. FOTO DO PEDRO COM ENQUADRAMENTO PERFEITO */}
+          <RevealOnScroll variant="clip-up" delay={140}>
             <div className="about-mobile-photo-frame">
               <img
-                src="/images/about/pedro-7a.png"
+                src="/images/about/pedro-7a.webp"
                 alt="Pedro Lima Personal Trainer - Consultoria Online Pedro Fit"
                 loading="lazy"
                 decoding="async"
@@ -295,35 +353,43 @@ export const AboutPedro: React.FC = () => {
                 <span>Treinador & Consultoria Online</span>
               </div>
             </div>
+          </RevealOnScroll>
 
-            {/* 5. STATS BAR DE AUTORIDADE */}
-            <div className="about-mobile-stats-row">
-              <div className="about-mobile-stat-box">
-                <span className="about-mobile-stat-num">+100</span>
-                <span className="about-mobile-stat-lbl">Alunos Atendidos</span>
+          {/* 5. STATS BAR DE AUTORIDADE */}
+          <div ref={mobileStatsRef}>
+            <RevealOnScroll variant="scale" delay={100}>
+              <div className="about-mobile-stats-row">
+                <div className="about-mobile-stat-box">
+                  <span className="about-mobile-stat-num">+{studentsCount}</span>
+                  <span className="about-mobile-stat-lbl">Alunos Atendidos</span>
+                </div>
+                <div className="about-mobile-stat-div" />
+                <div className="about-mobile-stat-box">
+                  <span className="about-mobile-stat-num">{customPct}%</span>
+                  <span className="about-mobile-stat-lbl">Personalizado</span>
+                </div>
+                <div className="about-mobile-stat-div" />
+                <div className="about-mobile-stat-box">
+                  <span className="about-mobile-stat-num">Direto</span>
+                  <span className="about-mobile-stat-lbl">no WhatsApp</span>
+                </div>
               </div>
-              <div className="about-mobile-stat-div" />
-              <div className="about-mobile-stat-box">
-                <span className="about-mobile-stat-num">100%</span>
-                <span className="about-mobile-stat-lbl">Personalizado</span>
-              </div>
-              <div className="about-mobile-stat-div" />
-              <div className="about-mobile-stat-box">
-                <span className="about-mobile-stat-num">Direto</span>
-                <span className="about-mobile-stat-lbl">no WhatsApp</span>
-              </div>
-            </div>
+            </RevealOnScroll>
+          </div>
 
-            {/* 6. PRIMEIRO TEXTO EXPLICATIVO */}
+          {/* 6. PRIMEIRO TEXTO EXPLICATIVO */}
+          <RevealOnScroll variant="up" delay={120}>
             <p className="about-mobile-text">
               Depois de ver tantas pessoas dedicadas treinando duro mas presas a fichas genéricas e dietas insustentáveis, criei uma consultoria baseada em{' '}
               <strong className="text-highlight-green">
                 ciência prática, estratégia individual e acompanhamento humano de verdade.
               </strong>
             </p>
+          </RevealOnScroll>
 
-            {/* 7. PILARES DO MÉTODO EM CARDS HORIZONTAIS E ELEGANTES */}
-            <div className="about-mobile-pillars-list">
+          {/* 7. PILARES DO MÉTODO EM CARDS HORIZONTAIS E ELEGANTES */}
+          <div className="about-mobile-pillars-list">
+            <RevealOnScroll variant="up" delay={60}>
               <div className="about-mobile-pillar-card">
                 <div className="about-mobile-pillar-icon">
                   <Dumbbell size={18} color="#60e314" strokeWidth={2.4} />
@@ -333,7 +399,9 @@ export const AboutPedro: React.FC = () => {
                   <span className="about-mobile-pillar-desc">Treinos desenhados sob medida para suas metas e tempo disponível.</span>
                 </div>
               </div>
+            </RevealOnScroll>
 
+            <RevealOnScroll variant="up" delay={130}>
               <div className="about-mobile-pillar-card">
                 <div className="about-mobile-pillar-icon">
                   <Apple size={18} color="#60e314" strokeWidth={2.4} />
@@ -343,7 +411,9 @@ export const AboutPedro: React.FC = () => {
                   <span className="about-mobile-pillar-desc">Dieta flexível que cabe no seu bolso e no seu dia a dia, sem passar fome.</span>
                 </div>
               </div>
+            </RevealOnScroll>
 
+            <RevealOnScroll variant="up" delay={200}>
               <div className="about-mobile-pillar-card">
                 <div className="about-mobile-pillar-icon">
                   <MessageCircle size={18} color="#60e314" strokeWidth={2.4} />
@@ -353,14 +423,18 @@ export const AboutPedro: React.FC = () => {
                   <span className="about-mobile-pillar-desc">Envie vídeos dos exercícios, tire dúvidas e receba ajustes contínuos.</span>
                 </div>
               </div>
-            </div>
+            </RevealOnScroll>
+          </div>
 
-            {/* 8. PROVA SOCIAL / ALCANCE */}
+          {/* 8. PROVA SOCIAL / ALCANCE */}
+          <RevealOnScroll variant="fade" delay={120}>
             <p className="about-mobile-text about-mobile-text-proof">
               Já transformamos dezenas de vidas em diversos estados e países com um método 100% online que é tão ou mais eficaz que o presencial.
             </p>
+          </RevealOnScroll>
 
-            {/* 9. BOTÃO PRINCIPAL (CTA) */}
+          {/* 9. BOTÃO PRINCIPAL (CTA) */}
+          <RevealOnScroll variant="scale" delay={160}>
             <div className="about-mobile-cta-wrapper">
               <a
                 href={CONFIG.whatsappUrl}
@@ -373,8 +447,10 @@ export const AboutPedro: React.FC = () => {
                 <ChevronRight size={18} strokeWidth={3} />
               </a>
             </div>
+          </RevealOnScroll>
 
-            {/* 10. MICROPROVAS ABAIXO DO BOTÃO */}
+          {/* 10. MICROPROVAS ABAIXO DO BOTÃO */}
+          <RevealOnScroll variant="fade" delay={220}>
             <div className="about-mobile-microproofs">
               <div className="about-mobile-proof-item">
                 <CheckCircle2 size={13} color="#60e314" strokeWidth={2.5} />
@@ -400,6 +476,22 @@ export const AboutPedro: React.FC = () => {
         }
         .about-mobile-view {
           display: none;
+        }
+        .about-desktop-portrait {
+          transition: transform 720ms var(--ease-out-expo);
+        }
+        .about-photo-card:hover .about-desktop-portrait {
+          transform: scale(1.035);
+        }
+        .about-badge-stamp-parallax {
+          will-change: transform;
+        }
+        .about-badge-stamp {
+          transition: transform 320ms var(--ease-spring), box-shadow 280ms var(--ease-smooth);
+        }
+        .about-badge-stamp:hover {
+          transform: scale(1.07);
+          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 24px rgba(96, 227, 20, 0.4) !important;
         }
 
         /* ================= MOBILE STYLES (<= 768px) ================= */
@@ -606,6 +698,12 @@ export const AboutPedro: React.FC = () => {
             align-items: flex-start;
             gap: 12px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            transition: transform 200ms var(--ease-spring), border-color 220ms ease;
+          }
+
+          .about-mobile-pillar-card:active {
+            transform: scale(0.985);
+            border-color: rgba(96, 227, 20, 0.4);
           }
 
           .about-mobile-pillar-icon {

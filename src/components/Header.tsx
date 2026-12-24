@@ -1,9 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { HelpCircle, ChevronRight, Zap } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { HelpCircle, ChevronRight } from 'lucide-react';
 import { CONFIG } from '../data/config';
+import { useScrollProgress } from '../motion/useMotionHooks';
+import { MagneticButton } from '../motion/MagneticButton';
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useScrollProgress(progressRef);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -51,15 +56,11 @@ export const Header: React.FC = () => {
         {/* Logo */}
         <a
           href="#topo"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            textDecoration: 'none'
-          }}
+          className="header-logo-link"
           aria-label="Pedro Fit Início"
         >
           <img
-            src="/images/logo/logo-pedro.png"
+            src="/images/logo/logo-pedro.webp"
             alt="Pedro Fit - Consultoria Online de Treino e Dieta"
             width="190"
             height="42"
@@ -93,22 +94,27 @@ export const Header: React.FC = () => {
           </a>
 
           {/* Primary CTA */}
-          <a
-            href={CONFIG.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-cta header-cta-btn"
-            style={{
-              padding: '9px 18px',
-              fontSize: '12.5px',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            <span>FALAR NO WHATSAPP</span>
-            <ChevronRight size={15} strokeWidth={3} />
-          </a>
+          <MagneticButton maxOffset={5}>
+            <a
+              href={CONFIG.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-cta header-cta-btn"
+              style={{
+                padding: '9px 18px',
+                fontSize: '12.5px',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              <span>FALAR NO WHATSAPP</span>
+              <ChevronRight size={15} strokeWidth={3} />
+            </a>
+          </MagneticButton>
         </div>
       </div>
+
+      {/* Scroll Progress Indicator */}
+      <div ref={progressRef} className="header-scroll-progress" aria-hidden="true" />
 
       <style>{`
         @media (max-width: 768px) {

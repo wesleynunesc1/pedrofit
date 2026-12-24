@@ -58,7 +58,7 @@ export const Marquee: React.FC = () => {
         {item.type === 'logo' ? (
           <div className="ticker-logo-wrapper">
             <img
-              src="/images/logo/logo-pedro.png"
+              src="/images/logo/logo-pedro.webp"
               alt="Pedro Fit"
               className="ticker-logo-img"
             />
@@ -180,7 +180,17 @@ export const Marquee: React.FC = () => {
           text-transform: uppercase;
           color: rgba(255, 255, 255, 0.82);
           white-space: nowrap;
-          transition: opacity 0.25s ease, color 0.25s ease;
+          transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-spring);
+        }
+
+        .ticker-item:hover {
+          color: #ffffff;
+          transform: translateY(-1px);
+        }
+
+        .ticker-item:hover .ticker-item-icon {
+          color: var(--green-primary);
+          transform: scale(1.12);
         }
 
         .ticker-container:hover .ticker-item {
@@ -193,6 +203,7 @@ export const Marquee: React.FC = () => {
           justify-content: center;
           color: rgba(255, 255, 255, 0.65);
           flex-shrink: 0;
+          transition: color 0.25s ease, transform 0.25s var(--ease-spring);
         }
 
         .ticker-separator {

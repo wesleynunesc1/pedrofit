@@ -9,73 +9,31 @@ export interface ResultItem {
 export const RESULTS_DATA: ResultItem[] = [
   {
     id: 1,
-    image: '/images/results/result-01.svg',
-    tag: '-8.5kg Gordura',
-    title: 'Definição Abdominal',
-    subtitle: 'Protocolo 90 Dias'
+    image: '/images/results/resultado-01.webp',
+    tag: 'Ganho de Massa Magra',
+    title: 'Hipertrofia & Volume',
+    subtitle: 'Evolução com Consultoria Pedro Fit'
   },
   {
     id: 2,
-    image: '/images/results/result-02.svg',
-    tag: '+5.2kg Massa Magra',
-    title: 'Ganho Limpo & Força',
-    subtitle: 'Hipertrofia Avançada'
+    image: '/images/results/resultado-02.webp',
+    tag: 'Evolução Feminina',
+    title: 'Definição & Tonificação',
+    subtitle: 'Treino e Dieta Sob Medida'
   },
   {
     id: 3,
-    image: '/images/results/result-03.svg',
-    tag: '-11kg Gordura',
-    title: 'Secagem Expressiva',
-    subtitle: 'Recomposição Corporal'
+    image: '/images/results/resultado-03.webp',
+    tag: 'Definição Abdominal',
+    title: 'Queima de Gordura',
+    subtitle: 'Protocolo Individualizado'
   },
   {
     id: 4,
-    image: '/images/results/result-04.svg',
-    tag: '+4.0kg Massa Magra',
-    title: 'Desenvolvimento Dorsal',
-    subtitle: 'Periodização Sob Medida'
-  },
-  {
-    id: 5,
-    image: '/images/results/result-05.svg',
-    tag: '-7.8kg Gordura',
-    title: 'Cintura Reduzida',
-    subtitle: 'Dieta Sustentável'
-  },
-  {
-    id: 6,
-    image: '/images/results/result-06.svg',
-    tag: '+6.1kg Massa Magra',
-    title: 'Densidade & Volume',
-    subtitle: 'Evolução Contínua'
-  },
-  {
-    id: 7,
-    image: '/images/results/result-07.svg',
-    tag: '-9.2kg Gordura',
-    title: 'Transformação Radical',
-    subtitle: 'Foco e Disciplina'
-  },
-  {
-    id: 8,
-    image: '/images/results/result-08.svg',
-    tag: '+3.8kg Massa Magra',
-    title: 'Harmonia e Simetria',
-    subtitle: 'Correção de Postura'
-  },
-  {
-    id: 9,
-    image: '/images/results/result-09.svg',
-    tag: '-10.5kg Gordura',
-    title: 'Estilo de Vida Renovado',
-    subtitle: 'Consistência Diária'
-  },
-  {
-    id: 10,
-    image: '/images/results/result-10.svg',
-    tag: '+4.9kg Massa Magra',
-    title: 'Máxima Performance',
-    subtitle: 'Retorno 45 Dias'
+    image: '/images/results/resultado-04.webp',
+    tag: 'Recomposição Corporal',
+    title: 'Transformação Completa',
+    subtitle: 'Acompanhamento Diário'
   }
 ];
 

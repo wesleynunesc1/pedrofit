@@ -1,9 +1,12 @@
-import React from 'react';
-import { CheckCircle2, ChevronRight, Users, ShieldCheck, Flame, MessageCircle } from 'lucide-react';
+import React, { useRef } from 'react';
+import { CheckCircle2, ChevronRight, Users, ShieldCheck, MessageCircle } from 'lucide-react';
 import { CONFIG } from '../data/config';
-import { RevealOnScroll } from './RevealOnScroll';
+import { useParallax } from '../motion/useMotionHooks';
+import { MagneticButton } from '../motion/MagneticButton';
 
 export const Hero: React.FC = () => {
+  const parallaxRef = useRef<HTMLDivElement>(null);
+  useParallax(parallaxRef, 0.12, 42);
   return (
     <section
       className="hero-section-root"
@@ -32,23 +35,27 @@ export const Hero: React.FC = () => {
           overflow: 'hidden'
         }}
       >
-        <img
-          src="/images/hero/hero-9a.png"
-          alt="Pedro Lima Personal Trainer - Consultoria Online Pedro Fit"
-          fetchPriority="high"
-          decoding="async"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: '54% 56%',
-            filter: 'contrast(1.08) brightness(0.98)'
-          }}
-        />
+        <div ref={parallaxRef} className="hero-parallax-layer">
+          <img
+            src="/images/hero/hero-9a.webp"
+            alt="Pedro Lima Personal Trainer - Consultoria Online Pedro Fit"
+            loading="eager"
+            decoding="async"
+            {...({ fetchpriority: 'high' } as React.ImgHTMLAttributes<HTMLImageElement>)}
+            className="hero-mount-photo"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: '54% 56%',
+              filter: 'contrast(1.08) brightness(0.98)'
+            }}
+          />
+        </div>
 
         {/* Tag frisando o Personal no mobile (aparece sobre o rodapé da foto) */}
-        <div className="hero-photo-personal-tag">
-          <span className="hero-personal-tag-dot" />
+        <div className="hero-photo-personal-tag hero-mount-item" style={{ '--hero-delay': '180ms' } as React.CSSProperties}>
+          <span className="hero-personal-tag-dot pulse-live-dot" />
           <span>Pedro Lima • Personal Trainer</span>
         </div>
 
@@ -117,7 +124,7 @@ export const Hero: React.FC = () => {
           {/* Coluna de Textos */}
           <div className="hero-content-col" style={{ maxWidth: '640px' }}>
             {/* Selo de Prova Social */}
-            <RevealOnScroll delay={100}>
+            <div className="hero-mount-item" style={{ '--hero-delay': '50ms' } as React.CSSProperties}>
               <div
                 className="hero-social-proof"
                 style={{
@@ -134,6 +141,7 @@ export const Hero: React.FC = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <div
+                    className="hero-social-proof-avatar"
                     style={{
                       width: '28px',
                       height: '28px',
@@ -151,6 +159,7 @@ export const Hero: React.FC = () => {
                     <Users size={14} />
                   </div>
                   <div
+                    className="hero-social-proof-avatar"
                     style={{
                       width: '28px',
                       height: '28px',
@@ -184,28 +193,27 @@ export const Hero: React.FC = () => {
                   </span>
                 </div>
               </div>
-            </RevealOnScroll>
+            </div>
 
             {/* Headline H1 */}
-            <RevealOnScroll delay={200}>
-              <h1
-                className="hero-headline"
-                style={{
-                  fontSize: 'clamp(28px, 4.2vw, 50px)',
-                  fontWeight: 800,
-                  lineHeight: 1.16,
-                  letterSpacing: '-0.8px',
-                  marginBottom: '20px',
-                  color: '#ffffff',
-                  textShadow: '0 2px 20px rgba(0, 0, 0, 0.7)'
-                }}
-              >
-                Transforme o seu físico com a <span style={{ color: 'var(--green-primary)' }}>Consultoria Online</span> do Pedro Lima.
-              </h1>
-            </RevealOnScroll>
+            <h1
+              className="hero-headline hero-headline-reveal"
+              style={{
+                '--hero-delay': '130ms',
+                fontSize: 'clamp(28px, 4.2vw, 50px)',
+                fontWeight: 800,
+                lineHeight: 1.16,
+                letterSpacing: '-0.8px',
+                marginBottom: '20px',
+                color: '#ffffff',
+                textShadow: '0 2px 20px rgba(0, 0, 0, 0.7)'
+              } as React.CSSProperties}
+            >
+              Transforme o seu físico com a <span style={{ color: 'var(--green-primary)' }}>Consultoria Online</span> do Pedro Lima.
+            </h1>
 
             {/* Texto Explicativo */}
-            <RevealOnScroll delay={300}>
+            <div className="hero-mount-item" style={{ '--hero-delay': '230ms' } as React.CSSProperties}>
               <p
                 className="hero-description"
                 style={{
@@ -218,26 +226,27 @@ export const Hero: React.FC = () => {
               >
                 Chega de treinos genéricos e dietas que não se encaixam na sua rotina. Tenha uma periodização científica sob medida para o seu objetivo e suporte diário via WhatsApp diretamente com o Pedro para acelerar sua queima de gordura e ganho de massa magra.
               </p>
-            </RevealOnScroll>
+            </div>
 
             {/* Botão de Ação Principal e Microcopy */}
-            <RevealOnScroll delay={400}>
+            <div className="hero-mount-item" style={{ '--hero-delay': '330ms' } as React.CSSProperties}>
               <div className="hero-cta-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <a
-                  href={CONFIG.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-cta hero-btn"
-                  style={{
-                    padding: '14px 30px',
-                    fontSize: '14.5px',
-                    alignSelf: 'flex-start'
-                  }}
-                >
-                  <MessageCircle size={17} color="#040d07" />
-                  <span>COMEÇAR CONSULTORIA</span>
-                  <ChevronRight size={17} strokeWidth={3} />
-                </a>
+                <MagneticButton maxOffset={6} style={{ alignSelf: 'flex-start' }} className="hero-magnetic-wrap">
+                  <a
+                    href={CONFIG.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-cta hero-btn"
+                    style={{
+                      padding: '14px 30px',
+                      fontSize: '14.5px'
+                    }}
+                  >
+                    <MessageCircle size={17} color="#040d07" />
+                    <span>COMEÇAR CONSULTORIA</span>
+                    <ChevronRight size={17} strokeWidth={3} />
+                  </a>
+                </MagneticButton>
 
                 <div
                   className="hero-microcopy"
@@ -250,6 +259,7 @@ export const Hero: React.FC = () => {
                   }}
                 >
                   <span
+                    className="pulse-live-dot"
                     style={{
                       width: '8px',
                       height: '8px',
@@ -261,7 +271,7 @@ export const Hero: React.FC = () => {
                   <span>Vagas limitadas para este mês</span>
                 </div>
               </div>
-            </RevealOnScroll>
+            </div>
           </div>
         </div>
       </div>
@@ -425,6 +435,12 @@ export const Hero: React.FC = () => {
             width: 100% !important;
           }
 
+          .hero-magnetic-wrap {
+            align-self: center !important;
+            width: auto !important;
+            max-width: 100% !important;
+          }
+
           .hero-btn {
             align-self: center !important;
             margin: 0 auto !important;
@@ -475,6 +491,11 @@ export const Hero: React.FC = () => {
             font-size: 14px !important;
             line-height: 1.55 !important;
             margin-bottom: 22px !important;
+          }
+
+          .hero-magnetic-wrap {
+            width: 100% !important;
+            max-width: 320px !important;
           }
 
           .hero-btn {
