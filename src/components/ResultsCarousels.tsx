@@ -2,7 +2,7 @@ import React from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
 import { Trophy, ChevronRight, Award } from 'lucide-react';
-import { RESULTS_DATA, TESTIMONIALS_DATA } from '../data/results';
+import { RESULTS_DATA } from '../data/results';
 import { CONFIG } from '../data/config';
 import { RevealOnScroll } from './RevealOnScroll';
 import { usePrefersReducedMotion } from '../motion/useMotionHooks';
@@ -75,7 +75,7 @@ export const ResultsCarousels: React.FC = () => {
 
       {/* CAROUSEL 1: Antes e Depois (LTR - Going Left) */}
       <RevealOnScroll variant="right" delay={120}>
-        <div className="results-carousel-fade" style={{ width: '100%', marginBottom: '16px', position: 'relative' }}>
+        <div className="results-carousel-fade" style={{ width: '100%', marginBottom: '40px', position: 'relative' }}>
           <Swiper
             key={`c1-swiper-${prefersReduced ? 'static' : 'auto'}`}
             modules={[Autoplay]}
@@ -140,75 +140,7 @@ export const ResultsCarousels: React.FC = () => {
         </div>
       </RevealOnScroll>
 
-      {/* CAROUSEL 2: Depoimentos WhatsApp (RTL - Going Right, Opposite Direction) */}
-      <RevealOnScroll variant="left" delay={180}>
-        <div className="results-carousel-fade" style={{ width: '100%', marginBottom: '40px', position: 'relative' }} dir="rtl">
-          <Swiper
-            key={`c2-swiper-${prefersReduced ? 'static' : 'auto'}`}
-            modules={[Autoplay]}
-            spaceBetween={8}
-            slidesPerView={1.8}
-            loop={true}
-            speed={4000}
-            autoplay={
-              prefersReduced
-                ? false
-                : {
-                    delay: 0,
-                    disableOnInteraction: false,
-                    pauseOnMouseEnter: false
-                  }
-            }
-            breakpoints={{
-              480: {
-                slidesPerView: 2,
-                spaceBetween: 8
-              },
-              768: {
-                slidesPerView: 3.2,
-                spaceBetween: 8
-              },
-              1024: {
-                slidesPerView: 5.2,
-                spaceBetween: 8
-              }
-            }}
-            className="swiper-continuous"
-          >
-            {TESTIMONIALS_DATA.concat(TESTIMONIALS_DATA).map((item, idx) => (
-              <SwiperSlide key={`c2-${item.id}-${idx}`}>
-                <div
-                  dir="ltr"
-                  style={{
-                    borderRadius: '12px',
-                    overflow: 'hidden',
-                    background: '#0c1814',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    cursor: 'pointer'
-                  }}
-                  className="carousel-card"
-                >
-                  <img
-                    src={item.image}
-                    alt={`Depoimento ${item.name}`}
-                    style={{
-                      width: '100%',
-                      height: 'auto',
-                      aspectRatio: '3.5/4.8',
-                      objectFit: 'cover',
-                      display: 'block'
-                    }}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </SwiperSlide>
-            ))}
-          </Swiper>
-        </div>
-      </RevealOnScroll>
-
-      {/* CTA Button below carousels */}
+      {/* CTA Button below carousel */}
       <div className="container" style={{ textAlign: 'center' }}>
         <RevealOnScroll delay={200}>
           <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '10px', width: '100%' }}>
